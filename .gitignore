@@ -1,0 +1,44 @@
+# ROS 2 colcon workspace
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+ros2_ws/maps/
+ros2_ws/frames_*
+ros2_ws/src/ros_gz/
+
+# Gazebo (pixi env — large; reinstall via scripts/install_gazebo.ps1)
+gazebo/.pixi/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+*.egg
+
+# IDE / editor
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+
+# Local agent / planning notes (not for the public repo)
+AGENTS.md
+project steps.md
+project description.md

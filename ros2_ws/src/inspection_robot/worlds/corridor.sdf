@@ -1,0 +1,176 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="corridor_world">
+
+    <physics name="default" type="dart">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- IMU only; gpu_lidar + Sensors crashes headless Windows (use corridor_scan_sim for /scan). -->
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <direction>-0.3 0.2 -1</direction>
+    </light>
+
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>30 6</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>30 6</size></plane></geometry>
+          <material>
+            <ambient>0.35 0.35 0.35 1</ambient>
+            <diffuse>0.35 0.35 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_left">
+      <static>true</static>
+      <pose>12 2.0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>24 0.15 3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>24 0.15 3</size></box></geometry>
+          <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_right">
+      <static>true</static>
+      <pose>12 -2.0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>24 0.15 3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>24 0.15 3</size></box></geometry>
+          <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bay 1: normal -->
+    <model name="bay_1"><static>true</static><pose>3 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.2 0 0 0.4</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Bay 2: anomalous -->
+    <model name="bay_2"><static>true</static><pose>6 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.35 0 0 1.2</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Bay 3 -->
+    <model name="bay_3"><static>true</static><pose>9 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.2 0 0 0.3</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Bay 4 -->
+    <model name="bay_4"><static>true</static><pose>12 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.2 0 0 0.5</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Bay 5: anomalous -->
+    <model name="bay_5"><static>true</static><pose>15 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.38 0 0 1.4</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Bay 6 -->
+    <model name="bay_6"><static>true</static><pose>18 1.55 0 0 0 0</pose>
+      <link name="body">
+        <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
+          <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <visual name="needle"><pose>0 0.03 1.2 0 0 0.35</pose>
+          <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="qr"><pose>0.2 0.03 0.9 0 0 0</pose>
+          <geometry><box><size>0.15 0.02 0.15</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <visual name="switch"><pose>-0.15 0.03 0.85 0 0 0</pose>
+          <geometry><box><size>0.2 0.05 0.25</size></box></geometry>
+          <material><ambient>0.2 0.2 0.25 1</ambient><diffuse>0.2 0.2 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://inspection_robot</uri>
+      <name>inspection_robot</name>
+      <pose>1.0 0.0 0.0 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

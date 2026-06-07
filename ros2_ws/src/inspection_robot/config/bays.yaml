@@ -1,0 +1,23 @@
+# Bay gauge thresholds (PSI) and runtime anomaly flags (Step 3.4).
+# Later: a node reads this and sets gauge needle poses in sim.
+threshold_psi: 60.0
+
+bays:
+  - id: 1
+    x: 3.0
+    anomalous: false
+  - id: 2
+    x: 6.0
+    anomalous: true
+  - id: 3
+    x: 9.0
+    anomalous: false
+  - id: 4
+    x: 12.0
+    anomalous: false
+  - id: 5
+    x: 15.0
+    anomalous: true
+  - id: 6
+    x: 18.0
+    anomalous: false

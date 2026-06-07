@@ -1,0 +1,11 @@
+# Gazebo Ionic (gz-sim 9) — separate from C:\pixi_ws ROS deps to avoid version conflicts.
+[workspace]
+name = "gazebo-ionic"
+version = "0.1.0"
+description = "Gazebo Sim 9 (Ionic) for Windows — pairs with ROS 2 Kilted"
+channels = ["conda-forge"]
+platforms = ["win-64"]
+
+[dependencies]
+gz-sim = "9.5.*"
+ruby = ">=4.0.5,<5"  # required by gz.bat on Windows
