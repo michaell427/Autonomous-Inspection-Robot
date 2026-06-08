@@ -59,6 +59,7 @@ class PatrolNav(Node):
         self._have_pose = False
         self._index = 0
         self._dwell_until = None
+        self._holding_final = False
 
         self._pub_cmd = self.create_publisher(Twist, "cmd_vel", 10)
         self.create_subscription(Odometry, "odom", self._on_odom, 10)
@@ -119,7 +120,7 @@ class PatrolNav(Node):
             self._dwell_until = None
             self._advance_waypoint()
 
-        if self._index >= len(self._waypoints) and not self._loop:
+        if self._holding_final:
             self._pub_cmd.publish(Twist())
             return
 
@@ -141,6 +142,9 @@ class PatrolNav(Node):
             self._pub_cmd.publish(Twist())
             if self._index < len(self._waypoints) - 1 or self._loop:
                 self._dwell_until = now + rclpy.duration.Duration(seconds=self._dwell)
+            else:
+                self.get_logger().info("Patrol complete - holding last waypoint")
+                self._holding_final = True
             return
 
         target_heading = math.atan2(dy, dx)

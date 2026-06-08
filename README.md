@@ -1,6 +1,6 @@
 # Autonomous inspection robot (ROS 2 + Gazebo)
 
-Personal robotics project: a simulated mobile base and arm that maps a plant corridor, patrols equipment bays, reads gauges and QR tags, and flips switches when a gauge is out of range.
+Personal robotics project: a simulated mobile base and arm that maps a plant corridor, patrols equipment bays, reads gauges and QR tags, flips switches when a gauge is out of range, and logs a timestamped mission report with performance metrics.
 
 **Repo:** [github.com/michaell427/Autonomous-Inspection-Robot](https://github.com/michaell427/Autonomous-Inspection-Robot)
 
@@ -27,9 +27,12 @@ Built and run on native Windows (PowerShell, ROS 2 Kilted Windows binaries, Gaze
 | `/scan` (synthetic corridor lidar) | Working (`corridor_scan_sim`) |
 | SLAM + saved map | Working (`simple_slam`, `ros2_ws/maps/`) |
 | Waypoint patrol | Working (`patrol_nav`, bays 1-22 m) |
-| Perception (gauge, QR, camera) | Not started |
-| State machine + mission log | Not started |
-| MoveIt / arm manipulation | Not started |
+| Mission + bay log | Working (`mission_controller`, [docs/mission.md](docs/mission.md)) |
+| Perception (gauge, QR) | Working sim nodes ([docs/perception.md](docs/perception.md); camera later) |
+| Arm switch flip | Working (`arm_manipulator`, [docs/manipulation.md](docs/manipulation.md); MoveIt later) |
+| Mission metrics report | Working (`mission_metrics`, [docs/full_mission.md](docs/full_mission.md)) |
+| Full one-shot mission script | Working (`run_full_mission.ps1`) |
+| Demo video | Not recorded yet |
 | Full Nav2 / `ros_gz` on Windows | Planned later |
 
 ## Quick start (Windows)
@@ -51,10 +54,32 @@ ros2 launch inspection_robot display.launch.py
 . C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
 ```
 
-### Patrol (terminal 2, while sim runs)
+### Patrol only (terminal 2, while sim runs)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_patrol.ps1
+```
+
+### Full mission - inspect bays + log (terminal 2, while sim runs)
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_mission.ps1
+```
+
+Log: `ros2_ws/logs/mission.log`. Do not run patrol and mission together (both use `/cmd_vel`).
+
+### Full mission — one script (sim + mission + metrics)
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_full_mission.ps1
+```
+
+Opens sim in a new window, runs the mission here, then prints `ros2_ws/logs/mission_report.txt`. See [docs/full_mission.md](docs/full_mission.md).
+
+### Metrics only (after a mission)
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\report_mission.ps1
 ```
 
 ### Watch odometry (terminal 3, optional)
@@ -107,6 +132,9 @@ If build fails with "Permission denied" on a `.exe`:
 | `scripts/ros_ws.ps1` | ROS + workspace in a second terminal |
 | `scripts/run_sim.ps1` | Headless corridor sim |
 | `scripts/run_patrol.ps1` | Autonomous waypoint patrol |
+| `scripts/run_mission.ps1` | Bay inspection mission + log file |
+| `scripts/run_full_mission.ps1` | Sim (new window) + mission + metrics report |
+| `scripts/report_mission.ps1` | Print metrics from latest mission.log |
 | `scripts/run_slam.ps1` | SLAM + RViz |
 | `scripts/save_map.ps1` | Save `/map` to `ros2_ws/maps/` |
 | `scripts/stop_all.ps1` | Stop sim, patrol, and leftover ROS/Gazebo |
@@ -118,6 +146,10 @@ If build fails with "Permission denied" on a `.exe`:
 - [docs/sim_testing.md](docs/sim_testing.md) - drive and topic tests
 - [docs/slam.md](docs/slam.md) - mapping workflow
 - [docs/nav_patrol.md](docs/nav_patrol.md) - patrol workflow
+- [docs/mission.md](docs/mission.md) - mission state machine + log
+- [docs/perception.md](docs/perception.md) - gauge + QR perception nodes
+- [docs/manipulation.md](docs/manipulation.md) - arm switch flip trajectories
+- [docs/full_mission.md](docs/full_mission.md) - one-shot mission + metrics + demo
 - [docs/ros_gz_windows.md](docs/ros_gz_windows.md) - Gazebo bridge notes
 
 ## Workspace layout

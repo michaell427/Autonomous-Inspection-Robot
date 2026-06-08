@@ -4,7 +4,7 @@ $ErrorActionPreference = "SilentlyContinue"
 
 $names = @(
     "ros2", "rviz2", "robot_state_publisher", "component_container",
-    "static_transform_publisher", "gz_ros_bridge", "joint_state_zero_publisher"
+    "static_transform_publisher", "gz_ros_bridge", "joint_state_zero_publisher", "arm_manipulator"
 )
 foreach ($n in $names) {
     taskkill /F /IM "$n.exe" /T 2>$null | Out-Null

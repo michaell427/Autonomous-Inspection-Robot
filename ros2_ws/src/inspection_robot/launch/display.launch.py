@@ -27,8 +27,8 @@ def generate_launch_description():
 
     # Python module (no .exe) — avoids Windows file-lock on rebuild
     joint_state_process = ExecuteProcess(
-        cmd=[sys.executable, "-m", "inspection_robot.joint_state_zero_publisher"],
-        name="joint_state_zero_publisher",
+        cmd=[sys.executable, "-m", "inspection_robot.arm_manipulator"],
+        name="arm_manipulator",
         output="screen",
     )
 

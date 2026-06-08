@@ -74,8 +74,8 @@ def _launch_setup(context, *args, **kwargs):
     )
 
     joint_state_process = ExecuteProcess(
-        cmd=[sys.executable, "-m", "inspection_robot.joint_state_zero_publisher"],
-        name="joint_state_zero_publisher",
+        cmd=[sys.executable, "-m", "inspection_robot.arm_manipulator"],
+        name="arm_manipulator",
         output="screen",
     )
 

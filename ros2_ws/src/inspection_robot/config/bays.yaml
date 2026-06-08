@@ -1,23 +1,35 @@
-# Bay gauge thresholds (PSI) and runtime anomaly flags (Step 3.4).
-# Later: a node reads this and sets gauge needle poses in sim.
+# Bay layout: matches corridor.sdf needle yaw (6th pose value) per bay.
+# gauge_perception maps needle_angle_rad -> PSI; qr_perception uses x for bay ID.
 threshold_psi: 60.0
+
+gauge_calibration:
+  angle_min_rad: 0.3
+  psi_min: 45.0
+  angle_max_rad: 1.2
+  psi_max: 82.0
 
 bays:
   - id: 1
     x: 3.0
+    needle_angle_rad: 0.4
     anomalous: false
   - id: 2
     x: 6.0
+    needle_angle_rad: 1.2
     anomalous: true
   - id: 3
     x: 9.0
+    needle_angle_rad: 0.3
     anomalous: false
   - id: 4
     x: 12.0
+    needle_angle_rad: 0.5
     anomalous: false
   - id: 5
     x: 15.0
+    needle_angle_rad: 1.4
     anomalous: true
   - id: 6
     x: 18.0
+    needle_angle_rad: 0.35
     anomalous: false
