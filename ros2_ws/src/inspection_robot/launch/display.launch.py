@@ -1,12 +1,22 @@
 import os
+import subprocess
 import sys
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
+
+
+def _expand_xacro(model_path: str) -> str:
+    result = subprocess.run(
+        ["xacro", model_path],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
 
 
 def generate_launch_description():
@@ -20,12 +30,9 @@ def generate_launch_description():
         description="Absolute path to robot URDF/xacro file",
     )
 
-    robot_description = ParameterValue(
-        Command(["xacro ", LaunchConfiguration("model")]),
-        value_type=str,
-    )
+    robot_description = _expand_xacro(default_model)
 
-    # Python module (no .exe) — avoids Windows file-lock on rebuild
+    # Python module (no .exe) - avoids Windows file-lock on rebuild
     joint_state_process = ExecuteProcess(
         cmd=[sys.executable, "-m", "inspection_robot.arm_manipulator"],
         name="arm_manipulator",

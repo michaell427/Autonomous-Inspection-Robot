@@ -101,7 +101,7 @@ class PatrolNav(Node):
                 self.get_logger().info("Patrol loop restart")
             else:
                 self._index = len(self._waypoints) - 1
-                self.get_logger().info("Patrol complete — holding last waypoint")
+                self.get_logger().info("Patrol complete - holding last waypoint")
         else:
             gx, gy, _ = self._current_goal()
             line = f"Next waypoint {self._index}: ({gx:.1f}, {gy:.1f})"

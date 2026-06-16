@@ -2,6 +2,11 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot "setup_ros.ps1")
+$VcpkgPrefix = Join-Path $root "deps\vcpkg\installed\x64-windows"
+if (Test-Path $VcpkgPrefix) {
+    $env:CMAKE_PREFIX_PATH = "$VcpkgPrefix;$env:CMAKE_PREFIX_PATH"
+    $env:Path = "$(Join-Path $VcpkgPrefix 'bin');$env:Path"
+}
 Set-Location (Join-Path $root "ros2_ws")
 . .\install\setup.ps1
 Write-Host ""

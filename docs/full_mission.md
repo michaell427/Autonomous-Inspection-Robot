@@ -1,6 +1,6 @@
-# Full mission + metrics (Steps 9–10)
+# Full mission + metrics (Steps 9-10)
 
-## Option A — one script (easiest)
+## Option A - one script (easiest)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_full_mission.ps1
@@ -20,7 +20,7 @@ When done, close sim with:
 . C:\Users\Michael\Projects\Robotics\scripts\stop_all.ps1
 ```
 
-## Option B — manual two terminals (same as before)
+## Option B - manual two terminals (same as before)
 
 **Terminal 1:**
 
@@ -57,7 +57,7 @@ Gauge accuracy ...
 
 Report file: `ros2_ws/logs/mission_report.txt` (gitignored with other logs).
 
-## Demo video (3–5 min)
+## Demo video (3-5 min)
 
 1. Run `run_full_mission.ps1` or the two-terminal flow.
 2. Record the screen showing:

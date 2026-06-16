@@ -1,48 +1,119 @@
-# SLAM (Windows interim)
+# SLAM
 
-`slam_toolbox` is not in the ROS 2 Kilted Windows zip. This project uses **`simple_slam`**: a 2D occupancy grid built from `/scan` + `/odom`.
+## Two backends
 
-## Run (three terminals)
+| Backend | Package | Resume / production | Windows |
+|---------|---------|---------------------|---------|
+| **simple_slam** | `inspection_robot` (Python) | Interim mapper | Works now |
+| **slam_toolbox** | [slam_toolbox](https://github.com/SteveMacenski/slam_toolbox) | Industry-standard 2D SLAM (Karto SDK + Ceres, loop closure) | Source build (like Nav2) |
 
-**1 — Sim**
+`slam_toolbox` is **not** in the ROS 2 Kilted Windows zip. Clone and build it once, then use `-SlamToolbox` for discovery and map saving.
+
+### What you can say on a resume (after building toolbox)
+
+- **2D LiDAR SLAM** with `slam_toolbox` (scan matching, pose graph optimization, loop closure)
+- **Occupancy grid mapping** from `/scan` + wheel odometry
+- **Map export** to `map.pgm` / `map.yaml` for Nav2 + AMCL localization
+
+`simple_slam` is a teaching/interim fallback — fine for the pipeline, but not a substitute for `slam_toolbox` on a robotics resume.
+
+---
+
+## One-time: install + build slam_toolbox (Windows)
 
 ```powershell
-. C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
+. C:\Users\Michael\Projects\Robotics\scripts\install_slam_toolbox.ps1
 ```
 
-**2 — SLAM + RViz** (runs until you **Ctrl+C** — same as `run_sim.ps1`)
+Developer PowerShell for VS:
 
 ```powershell
-. C:\Users\Michael\Projects\Robotics\scripts\run_slam.ps1
+. C:\Users\Michael\Projects\Robotics\scripts\build_slam_toolbox.ps1
 ```
 
-RViz should open; the terminal stays busy while SLAM is active. That is normal.
-
-**3 — Drive**
+Verify:
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\ros_ws.ps1
-ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}" --rate 5
+ros2 pkg list | findstr slam_toolbox
 ```
 
-Drive along the corridor until walls appear in the RViz **Map** display. Stop with Ctrl+C, then save:
+Requires the same stack as Nav2: **Visual Studio C++**, **vcpkg** (Ceres, SuiteSparse, TBB). First build often takes 10–30 minutes.
+
+If the build fails on Karto SDK linkage, see [slam_toolbox Windows notes](https://answers.ros.org/question/391068/slam_toolbox-windows-10/) — upstream has had Windows-specific fixes.
+
+---
+
+## Run SLAM (three terminals)
+
+**T1 — Sim**
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\ros_ws.ps1
+ros2 launch inspection_robot sim.launch.py use_static_map_tf:=false
+```
+
+**T2 — SLAM + RViz**
+
+```powershell
+# slam_toolbox (recommended for resume / real SLAM)
+. C:\Users\Michael\Projects\Robotics\scripts\run_slam.ps1 -SlamToolbox
+
+# interim fallback
+. C:\Users\Michael\Projects\Robotics\scripts\run_slam.ps1
+```
+
+**T3 — Drive** (manual test) or run discovery:
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_discovery.ps1
+```
+
+Save map (keep T1 + T2 running):
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\save_map.ps1
 ```
 
-Keep **sim + SLAM running** when you save. The script uses pixi Python (not system `python`).
-
 Output: `ros2_ws/maps/map.pgm` and `map.yaml`.
+
+---
 
 ## TF tree
 
-- `map` → `odom` (static identity; no loop closure yet)
+**simple_slam**
+
+- `map` → `odom` (static identity)
 - `odom` → `base_footprint` (`gz_ros_bridge`)
-- `base_footprint` → `lidar_link` (`robot_state_publisher`)
 
-## Limits
+**slam_toolbox**
 
-- No loop closure or EKF fusion (step 4 stretch goals).
-- `/scan` is synthetic (`corridor_scan_sim`), so the map matches the corridor model, not Gazebo meshes.
-- Replace with `slam_toolbox` after it builds on Windows or via `ros_gz` + real lidar.
+- `map` → `odom` (published by slam_toolbox — scan matching + loop closure)
+- `odom` → `base_footprint` (`gz_ros_bridge`)
+
+Do **not** run a static `map`→`odom` publisher with slam_toolbox.
+
+---
+
+## Params
+
+Corridor tuning: `config/corridor_slam_toolbox.yaml` (0.05 m resolution, lower `minimum_travel_distance` for 0.2 m/s robot).
+
+---
+
+## Limits (current sim)
+
+- `/scan` is still **synthetic** (`corridor_scan_sim`) on Windows until `ros_gz` lidar is stable headless.
+- slam_toolbox algorithms are real; the sensor model is still the corridor raycast.
+- Nav2 inspection uses the **saved** map + AMCL, not live SLAM.
+
+---
+
+## Linux shortcut
+
+On Ubuntu with ROS 2 Kilted:
+
+```bash
+sudo apt install ros-kilted-slam-toolbox
+ros2 launch inspection_robot slam.launch.py backend:=toolbox
+```

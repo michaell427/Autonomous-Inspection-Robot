@@ -12,7 +12,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import rclpy
-from geometry_msgs.msg import TransformStamped, Twist
+from geometry_msgs.msg import TransformStamped, Twist, TwistStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from tf2_ros import TransformBroadcaster
@@ -50,7 +50,10 @@ class GzRosBridge(Node):
 
         self._pub_odom = self.create_publisher(Odometry, "odom", 10)
         self._tf_broadcaster = TransformBroadcaster(self)
-        self.create_subscription(Twist, "cmd_vel", self._on_cmd_vel, 10)
+        # Nav2 collision_monitor publishes /cmd_vel; mission uses /mission/cmd_vel with priority.
+        self._mission_cmd_until = self.get_clock().now() - rclpy.duration.Duration(seconds=10.0)
+        self.create_subscription(TwistStamped, "cmd_vel", self._on_cmd_vel_stamped, 10)
+        self.create_subscription(TwistStamped, "mission/cmd_vel", self._on_mission_cmd_vel, 10)
 
         self.declare_parameter("initial_x", 1.0)
         self.declare_parameter("initial_y", 0.0)
@@ -75,7 +78,16 @@ class GzRosBridge(Node):
         self._pool.shutdown(wait=False, cancel_futures=True)
         return super().destroy_node()
 
-    def _on_cmd_vel(self, msg: Twist) -> None:
+    def _on_mission_cmd_vel(self, msg: TwistStamped) -> None:
+        self._mission_cmd_until = self.get_clock().now() + rclpy.duration.Duration(seconds=0.5)
+        self._apply_cmd_vel(msg.twist)
+
+    def _on_cmd_vel_stamped(self, msg: TwistStamped) -> None:
+        if self.get_clock().now() <= self._mission_cmd_until:
+            return
+        self._apply_cmd_vel(msg.twist)
+
+    def _apply_cmd_vel(self, msg: Twist) -> None:
         self._linear_x = float(msg.linear.x)
         self._angular_z = float(msg.angular.z)
         payload = f"linear: {{x: {self._linear_x}}}, angular: {{z: {self._angular_z}}}"

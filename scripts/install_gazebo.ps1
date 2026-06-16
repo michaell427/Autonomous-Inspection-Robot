@@ -1,4 +1,4 @@
-# Install Gazebo Sim 9 (Ionic) via pixi — separate env from ROS to avoid tinyxml2 conflicts.
+# Install Gazebo Sim 9 (Ionic) via pixi - separate env from ROS to avoid tinyxml2 conflicts.
 # Run once:  . C:\Users\Michael\Projects\Robotics\scripts\install_gazebo.ps1
 
 $GazeboDir = "C:\Users\Michael\Projects\Robotics\gazebo"

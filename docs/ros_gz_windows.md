@@ -1,4 +1,4 @@
-# ROS 2 ↔ Gazebo on Windows
+# ROS 2 <-> Gazebo on Windows
 
 ## Official `ros_gz` (future)
 

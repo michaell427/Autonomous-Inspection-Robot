@@ -8,7 +8,7 @@ Run corridor sim in **terminal 1**:
 
 Wait for `Loading SDF world file` and no immediate `process has died`.
 
-## Drive the robot (terminal 2) — with ROS bridge (default)
+## Drive the robot (terminal 2) - with ROS bridge (default)
 
 While `run_sim.ps1` is running (`use_gz_bridge:=true`), open a **new** PowerShell and load ROS (otherwise `ros2` is not found):
 
@@ -29,7 +29,7 @@ ros2 topic echo /scan --once
 
 ## SLAM
 
-See [slam.md](slam.md) — `run_slam.ps1` while sim is running.
+See [slam.md](slam.md) - `run_slam.ps1` while sim is running.
 
 Legacy Gazebo-only drive (no bridge): `gz_cmd_vel.ps1`
 

@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "ros_ws.ps1")
 
-# Must use pixi Python (3.12), not C:\Python38 — system python cannot load rclpy on Windows.
+# Must use pixi Python (3.12), not C:\Python38 - system python cannot load rclpy on Windows.
 $PixiPython = "C:\pixi_ws\.pixi\envs\default\python.exe"
 if (-not (Test-Path $PixiPython)) {
     Write-Error "Pixi Python not found at $PixiPython. Run setup_ros / install pixi first."

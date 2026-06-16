@@ -12,13 +12,13 @@ If `/odom` looks wrong (huge numbers like `10881`), old ROS processes are still 
 
 Then check: `ros2 topic info /odom -v` should show **Publisher count: 1** (`gz_ros_bridge`).
 
-**Terminal 1 — sim** (publishes `/odom`, `/scan`, accepts `/cmd_vel`):
+**Terminal 1 - sim** (publishes `/odom`, `/scan`, accepts `/cmd_vel`):
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
 ```
 
-**Terminal 2 — patrol**:
+**Terminal 2 - patrol**:
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_patrol.ps1
@@ -39,7 +39,7 @@ Waypoints are in `config/patrol_waypoints.yaml` (bay X positions along the corri
 ros2 topic echo /odom --field pose.pose.position.x
 ```
 
-Logs in the patrol terminal show `Reached waypoint N`. You should see **x** move roughly **1 → 3 → 6 → 9 → 12 → 15 → 18 → 22** in the echo terminal (not thousands).
+Logs in the patrol terminal show `Reached waypoint N`. You should see **x** move roughly **1 -> 3 -> 6 -> 9 -> 12 -> 15 -> 18 -> 22** in the echo terminal (not thousands).
 
 ## Later: full Nav2
 

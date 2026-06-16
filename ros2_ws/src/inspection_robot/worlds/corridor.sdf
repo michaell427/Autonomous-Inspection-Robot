@@ -58,12 +58,36 @@
       </link>
     </model>
 
+    <model name="wall_start">
+      <static>true</static>
+      <pose>0 0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 4.0 3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 4.0 3</size></box></geometry>
+          <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_end">
+      <static>true</static>
+      <pose>24 0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 4.0 3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 4.0 3</size></box></geometry>
+          <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
     <!-- Bay 1: normal -->
     <model name="bay_1"><static>true</static><pose>3 1.55 0 0 0 0</pose>
       <link name="body">
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.2 0 0 0.4</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
@@ -82,6 +106,8 @@
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.35 0 0 1.2</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
@@ -100,6 +126,8 @@
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.2 0 0 0.3</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
@@ -118,6 +146,8 @@
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.2 0 0 0.5</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
@@ -136,6 +166,8 @@
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.38 0 0 1.4</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
@@ -154,6 +186,8 @@
         <visual name="panel"><pose>0 0 1.2 0 0 0</pose>
           <geometry><box><size>0.5 0.05 0.5</size></box></geometry>
           <material><ambient>0.9 0.9 0.85 1</ambient><diffuse>0.9 0.9 0.85 1</diffuse></material></visual>
+        <collision name="panel_collision"><pose>0 0 1.2 0 0 0</pose>
+          <geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
         <visual name="needle"><pose>0 0.03 1.2 0 0 0.35</pose>
           <geometry><cylinder><radius>0.008</radius><length>0.18</length></cylinder></geometry>
           <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>

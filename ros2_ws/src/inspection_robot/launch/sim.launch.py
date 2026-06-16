@@ -1,15 +1,25 @@
 import os
+import subprocess
 import sys
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.conditions import IfCondition
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 
 _DEFAULT_GAZEBO_ENV = r"C:\Users\Michael\Projects\Robotics\gazebo\.pixi\envs\default"
+
+
+def _expand_xacro(model_path: str) -> str:
+    result = subprocess.run(
+        ["xacro", model_path],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
 
 
 def _gazebo_bin_dir() -> str:
@@ -41,7 +51,7 @@ def _gz_process_env(models_dir: str) -> dict:
     path_parts.append(os.environ.get("PATH", ""))
     env = {
         "GZ_SIM_RESOURCE_PATH": resource_path,
-        # Gazebo + Ruby (gz.bat) only for this process — do not prepend globally (breaks RViz)
+        # Gazebo + Ruby (gz.bat) only for this process - do not prepend globally (breaks RViz)
         "PATH": os.pathsep.join(path_parts),
     }
     qt = os.path.join(root, "Library", "plugins", "platforms")
@@ -52,6 +62,7 @@ def _gz_process_env(models_dir: str) -> dict:
 
 def _launch_setup(context, *args, **kwargs):
     pkg_share = get_package_share_directory("inspection_robot")
+    bays = os.path.join(pkg_share, "config", "bays.yaml")
     models_dir = os.path.join(pkg_share, "models")
     rviz_config = os.path.join(pkg_share, "rviz", "display.rviz")
     world = LaunchConfiguration("world").perform(context)
@@ -59,6 +70,8 @@ def _launch_setup(context, *args, **kwargs):
     use_rviz = LaunchConfiguration("use_rviz")
     use_gz_bridge = LaunchConfiguration("use_gz_bridge")
     use_synthetic_scan = LaunchConfiguration("use_synthetic_scan")
+    use_synthetic_camera = LaunchConfiguration("use_synthetic_camera")
+    use_static_map_tf = LaunchConfiguration("use_static_map_tf")
 
     gz_exe = _gz_executable()
     gz_sim = ExecuteProcess(
@@ -68,10 +81,7 @@ def _launch_setup(context, *args, **kwargs):
         additional_env=_gz_process_env(models_dir),
     )
 
-    robot_description = ParameterValue(
-        Command(["xacro ", model]),
-        value_type=str,
-    )
+    robot_description = _expand_xacro(model)
 
     joint_state_process = ExecuteProcess(
         cmd=[sys.executable, "-m", "inspection_robot.arm_manipulator"],
@@ -93,10 +103,36 @@ def _launch_setup(context, *args, **kwargs):
         condition=IfCondition(use_synthetic_scan),
     )
 
+    camera_sim_process = ExecuteProcess(
+        cmd=[
+            sys.executable,
+            "-m",
+            "inspection_robot.corridor_camera_sim",
+            "--ros-args",
+            "-p",
+            f"bays_file:={bays}",
+        ],
+        name="corridor_camera_sim",
+        output="screen",
+        condition=IfCondition(use_synthetic_camera),
+    )
+
     return [
         gz_sim,
         bridge_process,
         scan_sim_process,
+        camera_sim_process,
+        Node(
+            package="tf2_ros",
+            executable="static_transform_publisher",
+            name="map_to_odom",
+            arguments=[
+                "--x", "0", "--y", "0", "--z", "0",
+                "--roll", "0", "--pitch", "0", "--yaw", "0",
+                "--frame-id", "map", "--child-frame-id", "odom",
+            ],
+            condition=IfCondition(use_static_map_tf),
+        ),
         Node(
             package="robot_state_publisher",
             executable="robot_state_publisher",
@@ -105,6 +141,18 @@ def _launch_setup(context, *args, **kwargs):
             parameters=[{"robot_description": robot_description}],
         ),
         joint_state_process,
+        ExecuteProcess(
+            cmd=[
+                sys.executable,
+                "-m",
+                "inspection_robot.bay_markers",
+                "--ros-args",
+                "-p",
+                f"bays_file:={bays}",
+            ],
+            name="bay_markers",
+            output="screen",
+        ),
         Node(
             package="rviz2",
             executable="rviz2",
@@ -147,6 +195,16 @@ def generate_launch_description():
                 "use_synthetic_scan",
                 default_value="true",
                 description="Publish /scan via corridor raycast (gpu_lidar crashes headless Windows)",
+            ),
+            DeclareLaunchArgument(
+                "use_synthetic_camera",
+                default_value="true",
+                description="Publish /camera/image_raw via corridor_camera_sim (until Gazebo camera works)",
+            ),
+            DeclareLaunchArgument(
+                "use_static_map_tf",
+                default_value="true",
+                description="Static map->odom TF (set false when AMCL / Nav2 is running)",
             ),
             OpaqueFunction(function=_launch_setup),
         ]

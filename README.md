@@ -25,7 +25,7 @@ Built and run on native Windows (PowerShell, ROS 2 Kilted Windows binaries, Gaze
 | Gazebo corridor sim (headless) | Working |
 | ROS bridge (`/cmd_vel`, `/odom`) | Working (`gz_ros_bridge`) |
 | `/scan` (synthetic corridor lidar) | Working (`corridor_scan_sim`) |
-| SLAM + saved map | Working (`simple_slam`, `ros2_ws/maps/`) |
+| SLAM + saved map | `simple_slam` (default) or `slam_toolbox` (`run_slam.ps1 -SlamToolbox`); see `docs/slam.md` |
 | Waypoint patrol | Working (`patrol_nav`, bays 1-22 m) |
 | Mission + bay log | Working (`mission_controller`, [docs/mission.md](docs/mission.md)) |
 | Perception (gauge, QR) | Working sim nodes ([docs/perception.md](docs/perception.md); camera later) |
@@ -37,9 +37,66 @@ Built and run on native Windows (PowerShell, ROS 2 Kilted Windows binaries, Gaze
 
 ## Quick start (Windows)
 
-Open PowerShell. Run commands in order in the same window unless noted.
+Open PowerShell. Use **three terminals** for a live mission with RViz (recommended).
 
-### RViz (robot model only)
+### Live mission + SLAM map (3 terminals)
+
+Watch the occupancy grid build in real time as the robot patrols:
+
+```powershell
+# T1
+. C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
+# T2 - map builds live on /map
+. C:\Users\Michael\Projects\Robotics\scripts\run_rviz_mission_map.ps1
+# T3
+. C:\Users\Michael\Projects\Robotics\scripts\run_mission.ps1
+```
+
+RViz Fixed Frame: `map`. See [docs/roadmap.md](docs/roadmap.md) for real perception + sensor SLAM next steps.
+
+### Live mission + RViz (3 terminals)
+
+Gazebo is headless on Windows - RViz is how you watch the robot move.
+
+**Terminal 1 - sim** (leave running):
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
+```
+
+Wait for `gz_ros_bridge`, `corridor_scan_sim`, and `map_to_odom` to start.
+
+**Terminal 2 - RViz** (leave running):
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_rviz_mission.ps1
+```
+
+Camera follows the robot; shows lidar (`/scan`), bay markers (gauges/switches - red = anomalous), and the URDF. Fixed Frame is `odom` (or `map` after sim restart). On anomaly bays the robot drives to the panel, stops, flips the switch, then returns to the centerline.
+
+**Terminal 3 - mission** (drives the robot; ~2 min):
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\run_mission.ps1
+```
+
+Watch the robot patrol bays 1-6 in RViz. Bays 2 and 5 trigger arm switch flips. Log: `ros2_ws/logs/mission.log`.
+
+Do **not** run `run_patrol.ps1` at the same time (both publish `/cmd_vel`).
+
+**After mission** (optional, any terminal):
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\report_mission.ps1
+```
+
+**Stop everything:**
+
+```powershell
+. C:\Users\Michael\Projects\Robotics\scripts\stop_all.ps1
+```
+
+### RViz (robot model only, no sim)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\setup_ros.ps1
@@ -48,27 +105,13 @@ cd C:\Users\Michael\Projects\Robotics\ros2_ws
 ros2 launch inspection_robot display.launch.py
 ```
 
-### Corridor sim (terminal 1)
-
-```powershell
-. C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
-```
-
 ### Patrol only (terminal 2, while sim runs)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_patrol.ps1
 ```
 
-### Full mission - inspect bays + log (terminal 2, while sim runs)
-
-```powershell
-. C:\Users\Michael\Projects\Robotics\scripts\run_mission.ps1
-```
-
-Log: `ros2_ws/logs/mission.log`. Do not run patrol and mission together (both use `/cmd_vel`).
-
-### Full mission — one script (sim + mission + metrics)
+### Full mission - one script (sim + mission + metrics, no RViz)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\run_full_mission.ps1
@@ -82,7 +125,7 @@ Opens sim in a new window, runs the mission here, then prints `ros2_ws/logs/miss
 . C:\Users\Michael\Projects\Robotics\scripts\report_mission.ps1
 ```
 
-### Watch odometry (terminal 3, optional)
+### Watch odometry (optional fourth terminal)
 
 ```powershell
 . C:\Users\Michael\Projects\Robotics\scripts\ros_ws.ps1
@@ -91,11 +134,9 @@ ros2 topic echo /odom --field pose.pose.position.x
 
 Expect `x` to move roughly 1, 3, 6, 9, 12, 15, 18, 22 along the corridor.
 
-### Stop everything
+### SLAM + map in RViz
 
-```powershell
-. C:\Users\Michael\Projects\Robotics\scripts\stop_all.ps1
-```
+Use `run_slam.ps1` instead of `run_rviz_mission.ps1` in terminal 2. Set Fixed Frame to `map`. See [docs/slam.md](docs/slam.md).
 
 ## After code changes
 
@@ -130,7 +171,8 @@ If build fails with "Permission denied" on a `.exe`:
 |--------|---------|
 | `scripts/setup_ros.ps1` | Source ROS + pixi + Qt |
 | `scripts/ros_ws.ps1` | ROS + workspace in a second terminal |
-| `scripts/run_sim.ps1` | Headless corridor sim |
+| `scripts/run_sim.ps1` | Headless corridor sim (terminal 1) |
+| `scripts/run_rviz_mission.ps1` | RViz live view: robot + lidar (terminal 2) |
 | `scripts/run_patrol.ps1` | Autonomous waypoint patrol |
 | `scripts/run_mission.ps1` | Bay inspection mission + log file |
 | `scripts/run_full_mission.ps1` | Sim (new window) + mission + metrics report |

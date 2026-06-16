@@ -2,6 +2,34 @@
 # gauge_perception maps needle_angle_rad -> PSI; qr_perception uses x for bay ID.
 threshold_psi: 60.0
 
+# Robot patrols on patrol_y; equipment on bay_y wall (+y). approach_yaw faces the wall.
+layout:
+  patrol_y: 0.0
+  patrol_yaw: 0.0
+  bay_y: 1.55
+  switch_offset_x: -0.15
+  gauge_z: 1.2
+  switch_z: 0.85
+  qr_offset_x: 0.2
+  qr_z: 0.9
+  approach_y: 0.75
+  panel_approach_y: 1.05
+  switch_offset_x: -0.15
+  approach_yaw: 1.5708
+  # Navigation tuning (world/layout specific - edit here, not in code)
+  navigation:
+    goal_tolerance: 0.35
+    lineup_tolerance: 0.10
+    panel_position_tolerance: 0.10
+    yaw_tolerance: 0.25
+    panel_yaw_tolerance: 0.08
+    turn_threshold_rad: 0.35
+    rotate_stop_rad: 0.03
+    drive_stop_m: 0.03
+    cross_track_stop_m: 0.02
+    cross_track_gain: 1.2
+    max_cross_track_angular: 0.35
+
 gauge_calibration:
   angle_min_rad: 0.3
   psi_min: 45.0

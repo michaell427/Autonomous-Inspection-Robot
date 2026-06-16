@@ -1,0 +1,26 @@
+# Corridor policy for discovery mission (no pre-defined bay positions).
+threshold_psi: 60.0
+exit_x: 22.0
+# QR is seen before the robot reaches the bay center; add this to raw registry x for stop goals.
+qr_registration_offset_x: 1.06
+
+layout:
+  patrol_y: 0.0
+  patrol_yaw: 0.0
+  bay_y: 1.55
+  approach_y: 0.75
+  panel_approach_y: 1.05
+  switch_offset_x: -0.15
+  approach_yaw: 1.5708
+  navigation:
+    goal_tolerance: 0.35
+    lineup_tolerance: 0.10
+    panel_position_tolerance: 0.10
+    yaw_tolerance: 0.25
+    panel_yaw_tolerance: 0.08
+    turn_threshold_rad: 0.35
+    rotate_stop_rad: 0.03
+    drive_stop_m: 0.03
+    cross_track_stop_m: 0.02
+    cross_track_gain: 1.2
+    max_cross_track_angular: 0.35

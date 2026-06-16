@@ -1,0 +1,15 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -92,6 +92,12 @@ find_package(CSparse REQUIRED)
+ find_package(G2O REQUIRED)
+ find_package(LAPACK REQUIRED)
+ find_package(OpenMP REQUIRED)
++# vcpkg gflags exports gflags::gflags_shared; glog expects gflags::gflags.
++set(GFLAGS_USE_TARGET_NAMESPACE ON)
++find_package(gflags CONFIG REQUIRED)
++if(TARGET gflags::gflags_shared AND NOT TARGET gflags::gflags)
++  add_library(gflags::gflags ALIAS gflags::gflags_shared)
++endif()
+ find_package(Ceres REQUIRED COMPONENTS SuiteSparse)
+ 
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)

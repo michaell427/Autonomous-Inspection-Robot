@@ -1,7 +1,7 @@
 # Step 3: corridor world (headless Gazebo) + RViz robot view.
 #   . C:\Users\Michael\Projects\Robotics\scripts\run_sim.ps1
 #
-# Uses setup_ros only — Gazebo paths are set inside sim.launch.py for the gz process
+# Uses setup_ros only - Gazebo paths are set inside sim.launch.py for the gz process
 # so ROS/RViz DLLs are not mixed with Gazebo's conda libs.
 
 . "$PSScriptRoot\setup_ros.ps1"

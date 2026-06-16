@@ -11,7 +11,7 @@ ros2_ws/src/ros_gz/
 **/mission.log
 **/mission_report.txt
 
-# Gazebo (pixi env — large; reinstall via scripts/install_gazebo.ps1)
+# Gazebo (pixi env - large; reinstall via scripts/install_gazebo.ps1)
 gazebo/.pixi/
 
 # Python
